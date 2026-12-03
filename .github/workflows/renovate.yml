@@ -14,7 +14,11 @@ jobs:
       contents: write
       pull-requests: write
       issues: write
-      statuses: read
+      # Write (not read): Renovate parks a branch behind a "Pending" commit
+      # status while minimumReleaseAge holds it, and a failure to set that
+      # status aborts the whole run under the misleading "repository has
+      # changed during renovation".
+      statuses: write
 
     steps:
       - name: Checkout repository

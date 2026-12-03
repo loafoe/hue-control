@@ -4,6 +4,7 @@
     "config:best-practices",
     "helpers:pinGitHubActionDigestsToSemver"
   ],
+  "minimumReleaseAge": "2 days",
   "postUpdateOptions": [
     "gomodTidy"
   ],
