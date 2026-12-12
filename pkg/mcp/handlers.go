@@ -66,7 +66,7 @@ func RegisterHandlers(server *mcp.Server, client *hue.Client) {
 		Description: "Turn on a specific light by UUID.",
 	}, func(ctx context.Context, req *mcp.CallToolRequest, args lightIDArgs) (*mcp.CallToolResult, any, error) {
 		update := openhue.LightPut{
-			On: &openhue.On{On: ptr(true)},
+			On: &openhue.On{On: true},
 		}
 		err := client.UpdateLightState(args.LightID, update)
 		if err != nil {
@@ -81,7 +81,7 @@ func RegisterHandlers(server *mcp.Server, client *hue.Client) {
 		Description: "Turn off a specific light by UUID.",
 	}, func(ctx context.Context, req *mcp.CallToolRequest, args lightIDArgs) (*mcp.CallToolResult, any, error) {
 		update := openhue.LightPut{
-			On: &openhue.On{On: ptr(false)},
+			On: &openhue.On{On: false},
 		}
 		err := client.UpdateLightState(args.LightID, update)
 		if err != nil {
@@ -104,8 +104,8 @@ func RegisterHandlers(server *mcp.Server, client *hue.Client) {
 		}
 
 		update := openhue.LightPut{
-			Dimming: &openhue.Dimming{Brightness: ptr(float32(args.Brightness))},
-			On:      &openhue.On{On: ptr(true)}, // Turn on if setting brightness
+			Dimming: &openhue.Dimming{Brightness: float32(args.Brightness)},
+			On:      &openhue.On{On: true}, // Turn on if setting brightness
 		}
 		err := client.UpdateLightState(args.LightID, update)
 		if err != nil {
@@ -128,12 +128,12 @@ func RegisterHandlers(server *mcp.Server, client *hue.Client) {
 		xy := color.RGBToXY(args.Red, args.Green, args.Blue)
 		update := openhue.LightPut{
 			Color: &openhue.Color{
-				Xy: &openhue.GamutPosition{
-					X: ptr(float32(xy.X)),
-					Y: ptr(float32(xy.Y)),
+				Xy: openhue.GamutPosition{
+					X: float32(xy.X),
+					Y: float32(xy.Y),
 				},
 			},
-			On: &openhue.On{On: ptr(true)},
+			On: &openhue.On{On: true},
 		}
 		err := client.UpdateLightState(args.LightID, update)
 		if err != nil {
@@ -160,7 +160,7 @@ func RegisterHandlers(server *mcp.Server, client *hue.Client) {
 			ColorTemperature: &openhue.ColorTemperature{
 				Mirek: ptr(mired),
 			},
-			On: &openhue.On{On: ptr(true)},
+			On: &openhue.On{On: true},
 		}
 		err := client.UpdateLightState(args.LightID, update)
 		if err != nil {
@@ -234,7 +234,7 @@ func RegisterHandlers(server *mcp.Server, client *hue.Client) {
 			return errorResult(err), nil, nil
 		}
 		update := openhue.GroupedLightPut{
-			On: &openhue.On{On: ptr(true)},
+			On: &openhue.On{On: true},
 		}
 		err = client.UpdateGroupedLightState(groupedLightID, update)
 		if err != nil {
@@ -253,7 +253,7 @@ func RegisterHandlers(server *mcp.Server, client *hue.Client) {
 			return errorResult(err), nil, nil
 		}
 		update := openhue.GroupedLightPut{
-			On: &openhue.On{On: ptr(false)},
+			On: &openhue.On{On: false},
 		}
 		err = client.UpdateGroupedLightState(groupedLightID, update)
 		if err != nil {
@@ -281,8 +281,8 @@ func RegisterHandlers(server *mcp.Server, client *hue.Client) {
 		}
 
 		update := openhue.GroupedLightPut{
-			Dimming: &openhue.Dimming{Brightness: ptr(float32(args.Brightness))},
-			On:      &openhue.On{On: ptr(true)},
+			Dimming: &openhue.Dimming{Brightness: float32(args.Brightness)},
+			On:      &openhue.On{On: true},
 		}
 		err = client.UpdateGroupedLightState(groupedLightID, update)
 		if err != nil {
@@ -310,12 +310,12 @@ func RegisterHandlers(server *mcp.Server, client *hue.Client) {
 
 		update := openhue.GroupedLightPut{
 			Color: &openhue.Color{
-				Xy: &openhue.GamutPosition{
-					X: ptr(float32(xy.X)),
-					Y: ptr(float32(xy.Y)),
+				Xy: openhue.GamutPosition{
+					X: float32(xy.X),
+					Y: float32(xy.Y),
 				},
 			},
-			On: &openhue.On{On: ptr(true)},
+			On: &openhue.On{On: true},
 		}
 		err = client.UpdateGroupedLightState(groupedLightID, update)
 		if err != nil {
@@ -373,10 +373,8 @@ func RegisterHandlers(server *mcp.Server, client *hue.Client) {
 		matches := make(map[string]openhue.LightGet)
 		searchName := strings.ToLower(args.Name)
 		for id, light := range lights {
-			if light.Metadata != nil && light.Metadata.Name != nil {
-				if strings.Contains(strings.ToLower(*light.Metadata.Name), searchName) {
-					matches[id] = light
-				}
+			if strings.Contains(strings.ToLower(light.Metadata.Name), searchName) {
+				matches[id] = light
 			}
 		}
 
@@ -410,7 +408,7 @@ func RegisterHandlers(server *mcp.Server, client *hue.Client) {
 	}, func(ctx context.Context, req *mcp.CallToolRequest, args setEffectArgs) (*mcp.CallToolResult, any, error) {
 		update := openhue.LightPut{
 			Effects: &openhue.Effects{Effect: ptr(openhue.SupportedEffects(args.Effect))},
-			On:      &openhue.On{On: ptr(true)},
+			On:      &openhue.On{On: true},
 		}
 		err := client.UpdateLightState(args.LightID, update)
 		if err != nil {
@@ -508,7 +506,7 @@ func RegisterHandlers(server *mcp.Server, client *hue.Client) {
 }
 
 func getPresetLightPut(preset string) (*openhue.LightPut, error) {
-	update := &openhue.LightPut{On: &openhue.On{On: ptr(true)}}
+	update := &openhue.LightPut{On: &openhue.On{On: true}}
 	switch preset {
 	case "warm":
 		update.ColorTemperature = &openhue.ColorTemperature{Mirek: ptr(400)} // 2500K
@@ -518,31 +516,31 @@ func getPresetLightPut(preset string) (*openhue.LightPut, error) {
 		update.ColorTemperature = &openhue.ColorTemperature{Mirek: ptr(153)} // 6500K
 	case "concentration":
 		update.ColorTemperature = &openhue.ColorTemperature{Mirek: ptr(217)}
-		update.Dimming = &openhue.Dimming{Brightness: ptr(float32(100))}
+		update.Dimming = &openhue.Dimming{Brightness: float32(100)}
 	case "relax":
 		update.ColorTemperature = &openhue.ColorTemperature{Mirek: ptr(370)}
-		update.Dimming = &openhue.Dimming{Brightness: ptr(float32(50))}
+		update.Dimming = &openhue.Dimming{Brightness: float32(50)}
 	case "reading":
 		update.ColorTemperature = &openhue.ColorTemperature{Mirek: ptr(312)}
-		update.Dimming = &openhue.Dimming{Brightness: ptr(float32(80))}
+		update.Dimming = &openhue.Dimming{Brightness: float32(80)}
 	case "energize":
 		update.ColorTemperature = &openhue.ColorTemperature{Mirek: ptr(166)}
-		update.Dimming = &openhue.Dimming{Brightness: ptr(float32(100))}
+		update.Dimming = &openhue.Dimming{Brightness: float32(100)}
 	case "red":
 		xy := color.RGBToXY(255, 0, 0)
-		update.Color = &openhue.Color{Xy: &openhue.GamutPosition{X: ptr(float32(xy.X)), Y: ptr(float32(xy.Y))}}
+		update.Color = &openhue.Color{Xy: openhue.GamutPosition{X: float32(xy.X), Y: float32(xy.Y)}}
 	case "green":
 		xy := color.RGBToXY(0, 255, 0)
-		update.Color = &openhue.Color{Xy: &openhue.GamutPosition{X: ptr(float32(xy.X)), Y: ptr(float32(xy.Y))}}
+		update.Color = &openhue.Color{Xy: openhue.GamutPosition{X: float32(xy.X), Y: float32(xy.Y)}}
 	case "blue":
 		xy := color.RGBToXY(0, 0, 255)
-		update.Color = &openhue.Color{Xy: &openhue.GamutPosition{X: ptr(float32(xy.X)), Y: ptr(float32(xy.Y))}}
+		update.Color = &openhue.Color{Xy: openhue.GamutPosition{X: float32(xy.X), Y: float32(xy.Y)}}
 	case "purple":
 		xy := color.RGBToXY(128, 0, 255)
-		update.Color = &openhue.Color{Xy: &openhue.GamutPosition{X: ptr(float32(xy.X)), Y: ptr(float32(xy.Y))}}
+		update.Color = &openhue.Color{Xy: openhue.GamutPosition{X: float32(xy.X), Y: float32(xy.Y)}}
 	case "orange":
 		xy := color.RGBToXY(255, 165, 0)
-		update.Color = &openhue.Color{Xy: &openhue.GamutPosition{X: ptr(float32(xy.X)), Y: ptr(float32(xy.Y))}}
+		update.Color = &openhue.Color{Xy: openhue.GamutPosition{X: float32(xy.X), Y: float32(xy.Y)}}
 	default:
 		return nil, fmt.Errorf("unknown preset: %s", preset)
 	}
@@ -550,7 +548,7 @@ func getPresetLightPut(preset string) (*openhue.LightPut, error) {
 }
 
 func getPresetGroupedLightPut(preset string) (*openhue.GroupedLightPut, error) {
-	update := &openhue.GroupedLightPut{On: &openhue.On{On: ptr(true)}}
+	update := &openhue.GroupedLightPut{On: &openhue.On{On: true}}
 	switch preset {
 	case "warm":
 		update.ColorTemperature = &openhue.ColorTemperature{Mirek: ptr(400)} // 2500K
@@ -560,31 +558,31 @@ func getPresetGroupedLightPut(preset string) (*openhue.GroupedLightPut, error) {
 		update.ColorTemperature = &openhue.ColorTemperature{Mirek: ptr(153)} // 6500K
 	case "concentration":
 		update.ColorTemperature = &openhue.ColorTemperature{Mirek: ptr(217)}
-		update.Dimming = &openhue.Dimming{Brightness: ptr(float32(100))}
+		update.Dimming = &openhue.Dimming{Brightness: float32(100)}
 	case "relax":
 		update.ColorTemperature = &openhue.ColorTemperature{Mirek: ptr(370)}
-		update.Dimming = &openhue.Dimming{Brightness: ptr(float32(50))}
+		update.Dimming = &openhue.Dimming{Brightness: float32(50)}
 	case "reading":
 		update.ColorTemperature = &openhue.ColorTemperature{Mirek: ptr(312)}
-		update.Dimming = &openhue.Dimming{Brightness: ptr(float32(80))}
+		update.Dimming = &openhue.Dimming{Brightness: float32(80)}
 	case "energize":
 		update.ColorTemperature = &openhue.ColorTemperature{Mirek: ptr(166)}
-		update.Dimming = &openhue.Dimming{Brightness: ptr(float32(100))}
+		update.Dimming = &openhue.Dimming{Brightness: float32(100)}
 	case "red":
 		xy := color.RGBToXY(255, 0, 0)
-		update.Color = &openhue.Color{Xy: &openhue.GamutPosition{X: ptr(float32(xy.X)), Y: ptr(float32(xy.Y))}}
+		update.Color = &openhue.Color{Xy: openhue.GamutPosition{X: float32(xy.X), Y: float32(xy.Y)}}
 	case "green":
 		xy := color.RGBToXY(0, 255, 0)
-		update.Color = &openhue.Color{Xy: &openhue.GamutPosition{X: ptr(float32(xy.X)), Y: ptr(float32(xy.Y))}}
+		update.Color = &openhue.Color{Xy: openhue.GamutPosition{X: float32(xy.X), Y: float32(xy.Y)}}
 	case "blue":
 		xy := color.RGBToXY(0, 0, 255)
-		update.Color = &openhue.Color{Xy: &openhue.GamutPosition{X: ptr(float32(xy.X)), Y: ptr(float32(xy.Y))}}
+		update.Color = &openhue.Color{Xy: openhue.GamutPosition{X: float32(xy.X), Y: float32(xy.Y)}}
 	case "purple":
 		xy := color.RGBToXY(128, 0, 255)
-		update.Color = &openhue.Color{Xy: &openhue.GamutPosition{X: ptr(float32(xy.X)), Y: ptr(float32(xy.Y))}}
+		update.Color = &openhue.Color{Xy: openhue.GamutPosition{X: float32(xy.X), Y: float32(xy.Y)}}
 	case "orange":
 		xy := color.RGBToXY(255, 165, 0)
-		update.Color = &openhue.Color{Xy: &openhue.GamutPosition{X: ptr(float32(xy.X)), Y: ptr(float32(xy.Y))}}
+		update.Color = &openhue.Color{Xy: openhue.GamutPosition{X: float32(xy.X), Y: float32(xy.Y)}}
 	default:
 		return nil, fmt.Errorf("unknown preset: %s", preset)
 	}

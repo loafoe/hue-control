@@ -42,10 +42,10 @@ func (c *Client) GetLights() (map[string]openhue.LightGet, error) {
 		return nil, fmt.Errorf("HTTP error: %d", resp.StatusCode())
 	}
 
-	data := *(*resp.JSON200).Data
+	data := (*resp.JSON200).Data
 	lights := make(map[string]openhue.LightGet)
 	for _, light := range data {
-		lights[*light.Id] = light
+		lights[light.Id] = light
 	}
 	return lights, nil
 }
@@ -60,10 +60,10 @@ func (c *Client) GetRooms() (map[string]openhue.RoomGet, error) {
 		return nil, fmt.Errorf("HTTP error: %d", resp.StatusCode())
 	}
 
-	data := *(*resp.JSON200).Data
+	data := (*resp.JSON200).Data
 	rooms := make(map[string]openhue.RoomGet)
 	for _, room := range data {
-		rooms[*room.Id] = room
+		rooms[room.Id] = room
 	}
 	return rooms, nil
 }
@@ -78,10 +78,10 @@ func (c *Client) GetZones() (map[string]openhue.RoomGet, error) {
 		return nil, fmt.Errorf("HTTP error: %d", resp.StatusCode())
 	}
 
-	data := *(*resp.JSON200).Data
+	data := (*resp.JSON200).Data
 	zones := make(map[string]openhue.RoomGet)
 	for _, zone := range data {
-		zones[*zone.Id] = zone
+		zones[zone.Id] = zone
 	}
 	return zones, nil
 }
@@ -96,10 +96,10 @@ func (c *Client) GetScenes() (map[string]openhue.SceneGet, error) {
 		return nil, fmt.Errorf("HTTP error: %d", resp.StatusCode())
 	}
 
-	data := *(*resp.JSON200).Data
+	data := (*resp.JSON200).Data
 	scenes := make(map[string]openhue.SceneGet)
 	for _, scene := range data {
-		scenes[*scene.Id] = scene
+		scenes[scene.Id] = scene
 	}
 	return scenes, nil
 }
@@ -150,10 +150,10 @@ func (c *Client) GetMotionSensors() (map[string]openhue.MotionGet, error) {
 		return nil, fmt.Errorf("HTTP error: %d", resp.StatusCode())
 	}
 
-	data := *(*resp.JSON200).Data
+	data := (*resp.JSON200).Data
 	sensors := make(map[string]openhue.MotionGet)
 	for _, sensor := range data {
-		sensors[*sensor.Id] = sensor
+		sensors[sensor.Id] = sensor
 	}
 	return sensors, nil
 }
@@ -168,10 +168,10 @@ func (c *Client) GetTemperatureSensors() (map[string]openhue.TemperatureGet, err
 		return nil, fmt.Errorf("HTTP error: %d", resp.StatusCode())
 	}
 
-	data := *(*resp.JSON200).Data
+	data := (*resp.JSON200).Data
 	sensors := make(map[string]openhue.TemperatureGet)
 	for _, sensor := range data {
-		sensors[*sensor.Id] = sensor
+		sensors[sensor.Id] = sensor
 	}
 	return sensors, nil
 }
@@ -182,9 +182,9 @@ func (c *Client) GetGroupedLightByResourceID(id string) (string, error) {
 	rooms, err := c.GetRooms()
 	if err == nil {
 		if room, ok := rooms[id]; ok && room.Services != nil {
-			for _, service := range *room.Services {
-				if service.Rtype != nil && string(*service.Rtype) == "grouped_light" {
-					return *service.Rid, nil
+			for _, service := range room.Services {
+				if string(service.Rtype) == "grouped_light" {
+					return service.Rid, nil
 				}
 			}
 		}
@@ -194,9 +194,9 @@ func (c *Client) GetGroupedLightByResourceID(id string) (string, error) {
 	zones, err := c.GetZones()
 	if err == nil {
 		if zone, ok := zones[id]; ok && zone.Services != nil {
-			for _, service := range *zone.Services {
-				if service.Rtype != nil && string(*service.Rtype) == "grouped_light" {
-					return *service.Rid, nil
+			for _, service := range zone.Services {
+				if string(service.Rtype) == "grouped_light" {
+					return service.Rid, nil
 				}
 			}
 		}

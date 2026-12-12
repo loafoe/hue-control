@@ -19,11 +19,11 @@ import (
 )
 
 var (
-	bridgeIP     string
-	apiKey       string
-	jsonOutput   bool
-	listenAddr   string
-	listenPort   int
+	bridgeIP   string
+	apiKey     string
+	jsonOutput bool
+	listenAddr string
+	listenPort int
 )
 
 func main() {
@@ -133,11 +133,11 @@ func main() {
 
 			for id, light := range lights {
 				name := "Unknown"
-				if light.Metadata != nil && light.Metadata.Name != nil {
-					name = *light.Metadata.Name
+				if light.Metadata.Name != "" {
+					name = light.Metadata.Name
 				}
 				status := "off"
-				if light.On != nil && light.On.On != nil && *light.On.On {
+				if light.On.On {
 					status = "on"
 				}
 				fmt.Printf("[%s] %s (status: %s)\n", id, name, status)
@@ -154,7 +154,7 @@ func main() {
 			if err != nil {
 				log.Fatalf("Failed to initialize Hue client: %v", err)
 			}
-			err = hueClient.UpdateLightState(args[0], openhue.LightPut{On: &openhue.On{On: func() *bool { b := true; return &b }()}})
+			err = hueClient.UpdateLightState(args[0], openhue.LightPut{On: &openhue.On{On: true}})
 			if err != nil {
 				log.Fatalf("Error turning on light: %v", err)
 			}
@@ -171,7 +171,7 @@ func main() {
 			if err != nil {
 				log.Fatalf("Failed to initialize Hue client: %v", err)
 			}
-			err = hueClient.UpdateLightState(args[0], openhue.LightPut{On: &openhue.On{On: func() *bool { b := false; return &b }()}})
+			err = hueClient.UpdateLightState(args[0], openhue.LightPut{On: &openhue.On{On: false}})
 			if err != nil {
 				log.Fatalf("Error turning off light: %v", err)
 			}
@@ -208,7 +208,7 @@ func main() {
 
 			for id, s := range sensors {
 				motion := false
-				if s.Motion != nil && s.Motion.MotionReport != nil && s.Motion.MotionReport.Motion != nil {
+				if s.Motion.MotionReport != nil && s.Motion.MotionReport.Motion != nil {
 					motion = *s.Motion.MotionReport.Motion
 				}
 				fmt.Printf("[%s] Motion: %v\n", id, motion)
@@ -237,7 +237,7 @@ func main() {
 
 			for id, s := range sensors {
 				temp := float32(0)
-				if s.Temperature != nil && s.Temperature.TemperatureReport != nil && s.Temperature.TemperatureReport.Temperature != nil {
+				if s.Temperature.TemperatureReport != nil && s.Temperature.TemperatureReport.Temperature != nil {
 					temp = *s.Temperature.TemperatureReport.Temperature
 				}
 				fmt.Printf("[%s] Temperature: %.2fC\n", id, temp)
