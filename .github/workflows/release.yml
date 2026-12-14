@@ -29,6 +29,18 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Verify builder image satisfies go.mod
+        run: |
+          set -euo pipefail
+          req=$(sed -n 's/^go \([0-9][0-9.]*\)$/\1/p' go.mod)
+          img=$(grep -o 'golang:[^ ]*' Dockerfile | head -1)
+          have=$(docker run --rm --entrypoint go "$img" version | awk '{print $3}' | sed 's/^go//')
+          echo "go.mod requires go $req, $img runs go $have"
+          if [ "$(printf '%s\n%s\n' "$req" "$have" | sort -V | head -1)" != "$req" ]; then
+            echo "::error::$img runs go $have, older than the go $req that go.mod requires. Bump the Dockerfile builder tag or relax the go directive."
+            exit 1
+          fi
+
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v3
 

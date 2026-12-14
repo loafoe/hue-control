@@ -10,10 +10,9 @@
   ],
   "packageRules": [
     {
-      "description": "Enable and configure Go version updates in go.mod",
-      "matchManagers": ["gomod"],
-      "matchDepNames": ["go"],
-      "rangeStrategy": "bump"
+      "description": "Go toolchain: the go.mod go directive and the Dockerfile golang builder image must move in the same PR, otherwise go.mod can demand a toolchain the pinned image does not provide and the image build fails at go mod download. Grouping them also keeps the directive at minor precision, which is all the image needs.",
+      "matchDepNames": ["go", "golang"],
+      "groupName": "Go toolchain"
     },
     {
       "description": "Group Go dependency updates",
